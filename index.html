@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Year in Review – demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>Your year,<br />in numbers.</h1>
+    <p>A demo of a personalised year-in-review page: card slider, user states and a shareable image.</p>
+    <nav class="states" aria-label="Demo user state">
+      <a href="?user=anon">Logged out</a>
+      <a href="?user=new">New account</a>
+      <a href="?user=member">Member</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Logged out and new accounts see this instead of the slider -->
+    <section class="gate" data-show="anon new">
+      <h2 data-show="anon">Log in to see your year</h2>
+      <h2 data-show="new">Come back in a few days</h2>
+      <p data-show="anon">Your stats are private to your account. This is a demo, so no real login is needed.</p>
+      <p data-show="new">Year in review unlocks once your account is 7 days old.</p>
+    </section>
+
+    <section class="slider" data-show="eligible" aria-label="Your stats">
+      <div class="slider-top">
+        <h2>Hi <span data-name></span>, here is your 2026</h2>
+        <div class="slider-nav">
+          <span class="counter">1 / 4</span>
+          <button class="btn-circle" id="prev" aria-label="Previous card">‹</button>
+          <button class="btn-circle" id="next" aria-label="Next card">›</button>
+        </div>
+      </div>
+
+      <div class="track" id="track">
+        <article class="card card--ink">
+          <h3>Reading</h3>
+          <dl>
+            <div><dt>Articles read</dt><dd data-stat="articlesRead">-</dd></div>
+            <div><dt>Longest streak (days)</dt><dd data-stat="longestStreak">-</dd></div>
+            <div><dt>Days since you joined</dt><dd data-stat="daysSinceJoined">-</dd></div>
+          </dl>
+        </article>
+
+        <article class="card card--blue">
+          <h3>Taking part</h3>
+          <dl>
+            <div><dt>Polls voted in</dt><dd data-stat="pollsVoted">-</dd></div>
+            <div><dt>Comments posted</dt><dd data-stat="commentsPosted">-</dd></div>
+            <div><dt>Articles liked</dt><dd data-stat="articlesLiked">-</dd></div>
+          </dl>
+        </article>
+
+        <article class="card card--yellow">
+          <h3>Your routine</h3>
+          <dl class="grid">
+            <div><dt>Busiest month</dt><dd data-stat="busiestMonth">-</dd></div>
+            <div><dt>Favourite day</dt><dd data-stat="favouriteDay">-</dd></div>
+            <div><dt>Favourite time</dt><dd data-stat="favouriteTime">-</dd></div>
+            <div><dt>Go-to topic</dt><dd data-stat="topic">-</dd></div>
+          </dl>
+        </article>
+
+        <article class="card card--paper" data-members-only>
+          <h3>Points</h3>
+          <dl>
+            <div><dt>Points earned</dt><dd data-stat="pointsEarned">-</dd></div>
+            <div><dt>Rewards redeemed</dt><dd data-stat="rewardsRedeemed">-</dd></div>
+            <div><dt>Current tier</dt><dd data-stat="tier">-</dd></div>
+            <div><dt>Leaderboard rank</dt><dd data-stat="rank">-</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="share" data-show="eligible">
+      <h2>Share your year</h2>
+      <div class="share-card" id="share-card">
+        <p class="share-small">Year in review 2026</p>
+        <p class="share-big" data-stat="shareTitle">-</p>
+        <ul>
+          <li><strong data-stat="articlesRead">-</strong> articles read</li>
+          <li><strong data-stat="commentsPosted">-</strong> comments</li>
+          <li><strong data-stat="topic">-</strong> favourite topic</li>
+        </ul>
+        <p class="share-small">#YearInReviewDemo</p>
+      </div>
+      <button class="btn" id="download">Download image</button>
+      <p class="hint" id="message" role="status"></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
