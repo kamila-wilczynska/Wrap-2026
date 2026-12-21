@@ -95,27 +95,90 @@ const initSlider = () => {
   update();
 };
 
-// Share card -> PNG download
+// Share card -> PNG (download, native share, social links)
+const FILE_NAME = 'year-in-review.png';
+const SHARE_TEXT = 'My Year in Review 2026 #YearInReviewDemo';
+const EXPORT_BG = '#14213d';
+
 const initShare = () => {
   const card = document.getElementById('share-card');
-  const button = document.getElementById('download');
+  const shareBtn = document.getElementById('share');
+  const downloadBtn = document.getElementById('download');
   const message = document.getElementById('message');
+  const socialList = document.getElementById('social-links');
+  const pageUrl = location.origin + location.pathname;
 
-  button.addEventListener('click', async () => {
+  // Render the card to a PNG file (twice: the first pass can miss fonts and images)
+  const renderFile = async () => {
+    await document.fonts.ready;
+    const options = { pixelRatio: 3, backgroundColor: EXPORT_BG, cacheBust: true };
+    await window.htmlToImage.toBlob(card, options);
+    const blob = await window.htmlToImage.toBlob(card, options);
+    if (!blob?.size) throw new Error('Empty PNG');
+    return new File([blob], FILE_NAME, { type: 'image/png' });
+  };
+
+  const downloadFile = (file) => {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = FILE_NAME;
+    document.body.append(link); // some browsers ignore clicks on detached links
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const run = async (button, task) => {
     button.disabled = true;
+    message.textContent = '';
     try {
-      const dataUrl = await window.htmlToImage.toPng(card, { pixelRatio: 3 });
-      const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = 'year-in-review.png';
-      link.click();
-      message.textContent = 'Image downloaded.';
+      await task();
     } catch (err) {
+      if (err?.name === 'AbortError') return; // user closed the share sheet
       console.error('Share image failed', err);
       message.textContent = 'Could not create the image. Please try again.';
     } finally {
       button.disabled = false;
     }
+  };
+
+  downloadBtn.addEventListener('click', () =>
+    run(downloadBtn, async () => {
+      downloadFile(await renderFile());
+      message.textContent = 'Image downloaded. Add it to your post.';
+    }),
+  );
+
+  // Native share sheet with the image attached (works on most phones)
+  const probe = new File([''], FILE_NAME, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [probe] })) {
+    shareBtn.hidden = false;
+    shareBtn.addEventListener('click', () =>
+      run(shareBtn, async () => {
+        const file = await renderFile();
+        await navigator.share({ files: [file], title: 'My Year in Review', text: `${SHARE_TEXT} ${pageUrl}` });
+      }),
+    );
+  }
+
+  // Social links: they share the page link and text, the image is added by hand
+  const text = encodeURIComponent(SHARE_TEXT);
+  const url = encodeURIComponent(pageUrl);
+  const links = [
+    ['X', `https://twitter.com/intent/tweet?text=${text}&url=${url}`],
+    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${url}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${url}`],
+  ];
+  links.forEach(([name, href]) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = name;
+    li.append(a);
+    socialList.append(li);
   });
 };
 

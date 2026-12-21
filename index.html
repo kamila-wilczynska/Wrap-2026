@@ -89,7 +89,16 @@
         </ul>
         <p class="share-small">#YearInReviewDemo</p>
       </div>
-      <button class="btn" id="download">Download image</button>
+      <div class="actions">
+        <!-- Shown only on devices that can share files (mostly phones) -->
+        <button class="btn" id="share" hidden>Share my year</button>
+        <button class="btn btn--outline" id="download">Download image</button>
+      </div>
+
+      <div class="socials">
+        <p>Post it on your socials. Download the image first, then attach it.</p>
+        <ul id="social-links"></ul>
+      </div>
       <p class="hint" id="message" role="status"></p>
     </section>
   </main>
